@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<title>Kids Poster Maker</title>
+<style>
+:root{--blue:#2563eb;--ink:#172554;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#eff6ff,#fdf2f8 55%,#fefce8);color:var(--ink)}
+header{text-align:center;padding:26px 16px 18px}
+header .mark{font-size:34px}
+h1{font-size:clamp(25px,5vw,36px);margin:5px 0;color:#1d4ed8}
+header p{margin:0;color:var(--muted)}
+main{width:min(100% - 28px,980px);margin:0 auto 36px;display:grid;grid-template-columns:minmax(0, .9fr) minmax(300px,1.1fr);gap:22px;align-items:start}
+.panel{background:#fff;border:1px solid #dbeafe;border-radius:22px;padding:20px;box-shadow:0 12px 35px #1e40af12}
+.panel h2{font-size:19px;margin:0 0 16px}
+label{display:block;font-weight:700;font-size:14px;margin:15px 0 7px}
+input[type=text]{width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font:inherit;outline:none}
+input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}
+input[type=file]{width:100%;padding:12px;border:1.5px dashed #93c5fd;border-radius:12px;background:#eff6ff;font:inherit;font-size:13px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}
+button{border:0;border-radius:12px;padding:13px 16px;font:700 15px inherit;cursor:pointer;min-height:46px}
+.primary{background:#2563eb;color:white;width:100%;margin-top:18px;box-shadow:0 6px 15px #2563eb35}
+.secondary{background:#e0e7ff;color:#1e40af;flex:1}
+.whatsapp{background:#16a34a;color:white;flex:1}
+.actions{display:flex;gap:10px;margin-top:11px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.preview-wrap{background:#f1f5f9;border-radius:16px;padding:10px;display:flex;justify-content:center}
+canvas{width:100%;max-width:440px;height:auto;border-radius:10px;box-shadow:0 8px 25px #0f172a20;background:white}
+.status{font-size:13px;color:#166534;min-height:20px;margin-top:10px}
+footer{text-align:center;color:#64748b;font-size:12px;padding:0 16px 25px}
+@media(max-width:720px){main{grid-template-columns:1fr;max-width:520px}.preview-panel{order:2}.form-panel{order:1}header{padding-top:20px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">🎒⭐📚</div>
+  <h1>Kids Poster Maker</h1>
+  <p>Create a colourful school-star poster in seconds!</p>
+</header>
+<main>
+  <section class="panel form-panel">
+    <h2>✨ Make your poster</h2>
+    <label for="childName">Child's name</label>
+    <input id="childName" type="text" maxlength="32" placeholder="Enter the child's name" autocomplete="name">
+    <label for="photoInput">Upload a photo</label>
+    <input id="photoInput" type="file" accept="image/*">
+    <p class="hint">Choose a clear photo. It stays on this device and is not uploaded to a server.</p>
+    <button class="primary" id="generateBtn">Generate poster ✨</button>
+    <div class="status" id="status" aria-live="polite">Add a name and photo to get started.</div>
+    <div class="actions">
+      <button class="secondary" id="downloadBtn" disabled>⬇ Download</button>
+      <button class="whatsapp" id="shareBtn" disabled>WhatsApp ↗</button>
+    </div>
+    <p class="hint">Tip: Download the poster first. If direct image sharing isn't supported by your browser, attach the downloaded image in WhatsApp.</p>
+  </section>
+  <section class="panel preview-panel">
+    <h2>🖼 Poster preview</h2>
+    <div class="preview-wrap"><canvas id="poster" width="1080" height="1350" aria-label="Generated kids poster preview"></canvas></div>
+  </section>
+</main>
+<footer>Made for little learners • Your photo is processed locally in your browser</footer>
+<script>
+const canvas=document.getElementById('poster'),ctx=canvas.getContext('2d');
+const nameInput=document.getElementById('childName'),photoInput=document.getElementById('photoInput');
+const generateBtn=document.getElementById('generateBtn'),downloadBtn=document.getElementById('downloadBtn'),shareBtn=document.getElementById('shareBtn'),statusEl=document.getElementById('status');
+let photo=null, posterReady=false;
+
+function roundedRect(c,x,y,w,h,r,fill){
+ c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
+}
+function drawCover(img,x,y,w,h){
+ const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;
+ ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,38);ctx.clip();ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);ctx.restore();
+}
+function drawPoster(){
+ const W=canvas.width,H=canvas.height;
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#dbeafe');g.addColorStop(.52,'#fce7f3');g.addColorStop(1,'#fef3c7');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // playful corner shapes
+ ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(70,80,95,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#86efac';ctx.beginPath();ctx.arc(1010,210,130,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#c4b5fd';ctx.beginPath();ctx.arc(100,1240,145,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fb7185';ctx.beginPath();ctx.arc(1000,1240,105,0,Math.PI*2);ctx.fill();
+ ctx.textAlign='center';
+ ctx.font='bold 62px system-ui, sans-serif';ctx.fillStyle='#1e3a8a';ctx.fillText('🌟 MY LITTLE STAR 🌟',W/2,155);
+ ctx.font='bold 34px system-ui, sans-serif';ctx.fillStyle='#475569';ctx.fillText('A BRIGHT FUTURE STARTS HERE',W/2,215);
+ // photo frame
+ roundedRect(ctx,174,275,732,690,55,'#ffffff');
+ roundedRect(ctx,194,295,692,650,42,'#fbbf24');
+ if(photo){drawCover(photo,215,316,650,608)}
+ else{
+  roundedRect(ctx,215,316,650,608,34,'#eff6ff');
+  ctx.font='150px system-ui';ctx.fillStyle='#60a5fa';ctx.fillText('📸',W/2,640);
+  ctx.font='bold 36px system-ui';ctx.fillStyle='#1e40af';ctx.fillText('YOUR PHOTO HERE',W/2,730);
+ }
+ // name plate
+ roundedRect(ctx,100,1000,880,180,48,'#ffffff');
+ ctx.font='bold 34px system-ui';ctx.fillStyle='#64748b';ctx.fillText('THIS IS',W/2,1055);
+ const nm=(nameInput.value.trim()||'YOUR NAME').toUpperCase();
+ let fontSize=76;ctx.font=`900 ${fontSize}px system-ui`;
+ while(ctx.measureText(nm).width>800&&fontSize>38){fontSize-=2;ctx.font=`900 ${fontSize}px system-ui`;}
+ ctx.fillStyle='#1d4ed8';ctx.fillText(nm,W/2,1145);
+ ctx.font='bold 32px system-ui';ctx.fillStyle='#334155';ctx.fillText('LEARN • DREAM • SHINE',W/2,1270);
+ ctx.font='45px system-ui';ctx.fillText('✏️  📚  🎨  🏆',W/2,1330);
+}
+function update(){drawPoster();posterReady=true;downloadBtn.disabled=false;shareBtn.disabled=false;}
+function loadPhoto(file){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){statusEl.textContent='Please choose an image file.';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{const img=new Image();img.onload=()=>{photo=img;update();statusEl.textContent='Photo added. Your poster is ready!';};img.onerror=()=>statusEl.textContent='Could not read that image. Try another one.';img.src=reader.result;};
+ reader.readAsDataURL(file);
+}
+photoInput.addEventListener('change',e=>loadPhoto(e.target.files[0]));
+nameInput.addEventListener('input',()=>{drawPoster();if(photo)posterReady=true;});
+generateBtn.addEventListener('click',()=>{
+ if(!nameInput.value.trim()){statusEl.textContent='Please enter the child’s name.';nameInput.focus();return;}
+ if(!photo){statusEl.textContent='Please upload a photo.';photoInput.focus();return;}
+ update();statusEl.textContent='Your poster is ready to download or share!';
+});
+function blobFromCanvas(){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));}
+downloadBtn.addEventListener('click',async()=>{
+ if(!posterReady)update();
+ const blob=await blobFromCanvas();if(!blob){statusEl.textContent='Could not create the image. Please try again.';return;}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-kids-poster.png';a.click();URL.revokeObjectURL(url);
+ statusEl.textContent='Poster downloaded. Open WhatsApp to share it!';
+});
+shareBtn.addEventListener('click',async()=>{
+ if(!posterReady)update();
+ const blob=await blobFromCanvas();if(!blob)return;
+ const file=new File([blob],'my-kids-poster.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'My Kids Poster',text:'Check out my poster!'});statusEl.textContent='Share sheet opened.';return;}catch(e){if(e.name==='AbortError')return;}
+ }
+ const msg=encodeURIComponent('Check out my kids poster! I have downloaded the poster image.'); 
+ window.open('https://wa.me/?text='+msg,'_blank','noopener');
+ statusEl.textContent='WhatsApp opened. Attach my-kids-poster.png from your downloads.';
+});
+drawPoster();
+</script>
+</body>
+</html>
